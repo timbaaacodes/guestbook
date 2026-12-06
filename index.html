@@ -37,6 +37,19 @@
 
   <!-- Main App Shell -->
   <div id="app" class="app-shell">
+    <!-- PRIVATE CLOUD PIN GATE (shown automatically when CLOUDFLARE_API_URL is configured) -->
+    <section id="cloud-pin-gate" class="admin-pin-gate" aria-label="Private Guestbook Unlock" hidden>
+      <div class="pin-gate-card glass-surface">
+        <div class="pin-gate-badge mono-label">PRIVATE FRIENDS &amp; FAMILY WALLBOOK</div>
+        <h1 class="pin-gate-title">Enter House PIN</h1>
+        <p class="pin-gate-subtitle">
+          Photos and memories are stored privately on Cloudflare R2 and unlock only with the 4-digit House PIN.
+        </p>
+        <div id="cloud-pin-container" class="pin-input-host"></div>
+        <p id="cloud-pin-error" class="pin-error-msg" role="alert"></p>
+      </div>
+    </section>
+
     <!-- VIEW 1: PUBLIC GUESTBOOK FEED -->
     <main id="view-feed" class="view view-active" aria-label="Friends & Family Guestbook">
       <!-- Header & Bento Telemetry -->
@@ -289,13 +302,14 @@
   </div>
 
   <!-- Scripts -->
-  <script defer src="js/seed.js?v=3"></script>
-  <script defer src="js/imageUtils.js?v=3"></script>
-  <script defer src="js/api.js?v=3"></script>
-  <script defer src="js/components.js?v=3"></script>
-  <script defer src="js/feed.js?v=3"></script>
-  <script defer src="js/submit.js?v=3"></script>
-  <script defer src="js/admin.js?v=3"></script>
-  <script defer src="js/app.js?v=3"></script>
+  <script defer src="js/config.js?v=4"></script>
+  <script defer src="js/seed.js?v=4"></script>
+  <script defer src="js/imageUtils.js?v=4"></script>
+  <script defer src="js/api.js?v=4"></script>
+  <script defer src="js/components.js?v=4"></script>
+  <script defer src="js/feed.js?v=4"></script>
+  <script defer src="js/submit.js?v=4"></script>
+  <script defer src="js/admin.js?v=4"></script>
+  <script defer src="js/app.js?v=4"></script>
 </body>
 </html>

@@ -1,0 +1,15 @@
+{
+  "name": "guestbook-cloudflare-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PIN-gated Cloudflare Worker + private R2 storage backend for The Munich House Guestbook",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "create-bucket": "wrangler r2 bucket create guestbook-private"
+  },
+  "devDependencies": {
+    "wrangler": "^3.99.0"
+  }
+}

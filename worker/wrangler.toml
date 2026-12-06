@@ -1,0 +1,17 @@
+name = "guestbook-api"
+main = "src/index.js"
+compatibility_date = "2024-12-01"
+
+# Single private R2 bucket stores both encrypted-link guest photos (photos/*)
+# and guestbook JSON state (state/*.json). Zero files ever touch GitHub.
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "guestbook-private"
+
+[vars]
+ALLOWED_ORIGINS = "https://timbaaacodes.github.io,http://localhost:8765,http://127.0.0.1:8765"
+DEFAULT_GUEST_PIN = "1234"
+DEFAULT_HOST_PIN = "9999"
+
+# Set a random signing secret before deploying:
+#   npx wrangler secret put AUTH_SECRET

@@ -1078,6 +1078,9 @@
   }
 
   async function open() {
+    if (StorageService.isCloudMode() && StorageService.getCloudRole() === 'host') {
+      state.unlocked = true;
+    }
     await reloadData();
     renderPinGate();
   }

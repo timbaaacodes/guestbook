@@ -1,3 +1,5 @@
 .DS_Store
 Thumbs.db
 *.log
+worker/node_modules/
+worker/.wrangler/

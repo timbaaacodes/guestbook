@@ -1,6 +1,7 @@
 /**
  * js/app.js
- * Application entry point and view coordinator.
+ * Application entry point, private Cloud PIN gate (when Cloudflare R2 is configured),
+ * and view coordinator.
  */
 (function (global) {
   'use strict';
@@ -28,10 +29,19 @@
     }
   }
 
-  async function bootstrap() {
+  async function initUnlockedApp() {
     const { StorageService, Feed, Submit, Admin } = Guestbook;
 
-    await StorageService.init();
+    const cloudGate = document.getElementById('cloud-pin-gate');
+    const feedView = document.getElementById('view-feed');
+    if (cloudGate) cloudGate.hidden = true;
+    if (feedView) feedView.hidden = false;
+
+    const footerNote = document.querySelector('.footer-note');
+    if (footerNote && StorageService.isCloudMode()) {
+      footerNote.textContent = 'Private Cloudflare R2 Wallbook · PIN-protected';
+    }
+
     await Feed.init();
     Submit.init();
     Admin.init({
@@ -53,6 +63,44 @@
     if (openAdminBtn) {
       openAdminBtn.addEventListener('click', () => showView('admin'));
     }
+  }
+
+  function showCloudGate() {
+    const { StorageService, UI } = Guestbook;
+    const cloudGate = document.getElementById('cloud-pin-gate');
+    const feedView = document.getElementById('view-feed');
+    const adminView = document.getElementById('view-admin');
+    const container = document.getElementById('cloud-pin-container');
+    const errorEl = document.getElementById('cloud-pin-error');
+
+    if (feedView) feedView.hidden = true;
+    if (adminView) adminView.hidden = true;
+    if (cloudGate) cloudGate.hidden = false;
+
+    const pinInput = UI.createSegmentedPinInput(container, {
+      ariaLabelPrefix: 'Private Guestbook PIN digit',
+      onChange() {
+        if (errorEl) errorEl.textContent = '';
+      },
+      async onComplete(val) {
+        const res = await StorageService.unlockWithPin(val);
+        if (!res.ok) {
+          if (errorEl) errorEl.textContent = 'Wrong PIN. Ask the host for the 4-digit House PIN.';
+          pinInput.triggerError();
+          return;
+        }
+        UI.showToast('Welcome to the Guestbook!', 'success');
+        await initUnlockedApp();
+      }
+    });
+
+    global.setTimeout(() => pinInput.focus(), 60);
+  }
+
+  async function bootstrap() {
+    const { StorageService, Feed, Submit } = Guestbook;
+
+    await StorageService.init();
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
@@ -65,6 +113,13 @@
         else if (document.body.classList.contains('wallbook-peek')) Feed.setWallbookPeek(false);
       }
     });
+
+    if (StorageService.isCloudMode() && !StorageService.isUnlocked()) {
+      showCloudGate();
+      return;
+    }
+
+    await initUnlockedApp();
   }
 
   document.addEventListener('DOMContentLoaded', () => {

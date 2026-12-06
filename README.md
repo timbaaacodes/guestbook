@@ -1,19 +1,34 @@
 # The Munich House Guestbook
 
-A mobile-first, static Digital Guestbook for friends and family, ready for **GitHub Pages**. Runs 100% client-side with `localStorage` while keeping persistence isolated in `StorageService` (`js/api.js`) for a clean V2 cloud swap (Firebase or Supabase).
+A mobile-first, static Digital Guestbook for friends and family hosted on **GitHub Pages**, with optional **Cloudflare R2 + Worker** private photo & data storage so guest photos never touch the GitHub repository.
 
-## Highlights
+## Two Modes (Zero-Rewrite Architecture)
 
-- **Instant Friends & Family Publishing:** No approval queue — passing the 4-digit Secret House PIN (`1234`) publishes entries live immediately.
-- **Background Photo Wallbook & Multi-Photo Chapters:** Guests can upload up to 6 photos per entry (auto-resized to 800px JPEG via HTML5 Canvas). All uploaded photos form a Polaroid Wallbook mosaic behind the feed, with a **Wallbook** peek mode and tap-to-zoom Lightbox.
-- **Sequential Page Order:** Entries stay in chronological guestbook order (`#01 → #02 → #03...`) with real-time search.
-- **Hidden House Lore Gadgets:** Expandable **🤫 House Lore** drawer + random tip button (featuring curated insider notes like Sascha's espresso martini), editable in Host Admin.
-- **Munich Questionnaire:** Opens with *"Before leaving: Would you now move to Munich?"* and *"What food did you like the most and would recommend to fellow friends?"*.
+1. **V1 Local / Demo Mode (`CLOUDFLARE_API_URL: ''` in `js/config.js`):**
+   - Runs 100% in the browser using `localStorage` with seeded Munich entries and illustrated presets.
+2. **V2 Private Cloudflare R2 Mode (`CLOUDFLARE_API_URL` set in `js/config.js`):**
+   - Requires guests to enter the 4-digit **House PIN** on load.
+   - Uploads compressed JPEG blobs into a **private Cloudflare R2 bucket** (`guestbook-private`) — no public bucket access and no photos in GitHub.
+   - Issues short-lived HMAC-signed photo URLs only to authenticated guests.
 
-## Quick Start
+## Deploy the Private Cloudflare R2 Backend
 
-- **Local preview:** `python3 -m http.server 8765` → open `http://localhost:8765/`
-- **GitHub Pages:** Push to GitHub and enable **Settings → Pages → Deploy from branch (`main` / `/root`)**.
+```bash
+cd worker
+npm install
+npx wrangler login
+npx wrangler r2 bucket create guestbook-private
+npx wrangler secret put AUTH_SECRET   # paste any random 32+ char string
+npm run deploy
+```
+
+Then copy your deployed Worker URL (`https://guestbook-api.<subdomain>.workers.dev`) into `js/config.js`:
+
+```js
+CLOUDFLARE_API_URL: 'https://guestbook-api.<subdomain>.workers.dev'
+```
+
+Commit and push `js/config.js` to GitHub.
 
 ## Default Demo PINs
 
